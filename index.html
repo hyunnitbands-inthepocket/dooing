@@ -308,8 +308,10 @@ body.row-dragging,body.row-dragging *{cursor:grabbing!important}
 .cal-right{justify-self:end}
 .arrow{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
 .arrow:hover{background:var(--surface-2);color:var(--fg)}
-.arrow.today-btn{width:auto;display:inline-flex;align-items:center;gap:5px;padding:0 7px 0 10px;border-radius:999px}
-.today-btn span{font-family:var(--font-num);font-size:11.5px;font-weight:600;line-height:1}
+.arrow.today-btn{width:auto;height:34px;display:inline-flex;align-items:center;gap:6px;padding:0 12px 0 14px;border-radius:999px;background:var(--surface-2)} /* 왼쪽 All·일정·할 일 스위치와 같은 높이·회색 */
+.arrow.today-btn:hover{background:var(--surface-2);filter:brightness(.97)}
+.today-btn span{font-size:12px;font-weight:600;line-height:1}
+.today-btn svg{width:18px;height:18px}
 .btn{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 12px;border-radius:8px;font-weight:600;font-size:13px;border:1px solid var(--line);background:var(--surface);white-space:nowrap}
 .btn:hover{background:var(--surface-2)}
 .btn.icon{width:32px;padding:0}
