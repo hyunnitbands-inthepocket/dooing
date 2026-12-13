@@ -73,7 +73,8 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .rail-item svg{width:20px;height:20px}
 .rail-item:hover{background:var(--surface-2);color:var(--fg)}
 .rail-item.on{color:var(--accent)}
-.rail-item[data-nav="home"].on{background:var(--accent-soft)}
+.rail-item:is([data-nav="home"],[data-nav="memo"]).on{background:var(--accent-soft)}
+.rail-item[data-nav="memo"].on{color:color-mix(in srgb,var(--accent) 45%,var(--fg))}
 .rail-item[data-nav="my"].on .avatar{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
 .rail-login{display:none;height:36px;padding:0 14px;border-radius:999px;font-weight:700;font-size:13px;color:var(--fg);background:var(--surface-2)}
 .rail-login:hover{filter:brightness(.96)}
@@ -111,6 +112,75 @@ body.pal-dragging,body.pal-dragging *{cursor:grabbing!important}
 .switch-row input:focus-visible + .sw-track{outline:2px solid var(--accent);outline-offset:2px}
 .switch-row b{display:block;font-size:13.5px}
 .switch-row small{display:block;font-size:12px;color:var(--muted)}
+
+/* ---------- todooing / doooooing ---------- */
+.memo-head p{margin:4px 0 0;color:var(--muted);font-size:13px;word-break:keep-all}
+.memo-card{--c:var(--accent);--oc:var(--on-accent);gap:20px}
+.memo-form{display:flex;gap:8px;align-items:flex-end;border-radius:14px;background:var(--bg);border:1px solid var(--line);padding:8px}
+.memo-form:focus-within{border-color:var(--accent)}
+.memo-form textarea{flex:1;min-width:0;font:inherit;line-height:22px;min-height:36px;max-height:180px;padding:7px 4px 7px 6px;resize:none;border:0;background:none;color:var(--fg);outline:none}
+.memo-form textarea::placeholder{color:var(--muted)}
+.memo-form .btn{height:36px;border-radius:10px}
+.memo-group h2{margin:0;font-size:inherit}
+.memo-group .t-label{gap:7px}
+.memo-group summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:600;padding:4px 0}
+.memo-group summary span{margin-left:4px}
+.memo-group + .memo-group{padding-top:14px;border-top:1px solid var(--line)}
+.memo-group .row{align-items:flex-start;padding:5px 0;gap:4px}
+.memo-group .rt{height:36px;width:36px}
+.memo-group .memo-toggle{width:32px;margin-left:-7px}
+.memo-toggle .box{border-color:color-mix(in srgb,var(--accent) 55%,var(--muted))}
+.memo-toggle:hover .box{border-color:var(--fg)}
+.memo-toggle .box svg{width:12px;height:12px}
+.memo-text{text-align:left;flex:1;min-width:0;line-height:22px;white-space:pre-wrap;padding:7px 0}
+.memo-text:hover{color:color-mix(in srgb,var(--accent) 55%,var(--fg))}
+.memo-group .done .box{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.memo-add:has(.todo-date-field){flex-wrap:wrap}
+.memo-add .todo-date-field{flex-basis:100%;padding:3px 6px}
+.memo-edit{width:100%;flex-wrap:wrap;justify-content:flex-end}
+.memo-edit textarea{flex-basis:100%}
+.memo-empty{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:20px 0 26px;color:var(--muted);font-size:13px}
+.memo-empty svg{width:38px;height:38px;color:color-mix(in srgb,var(--accent) 70%,var(--muted))}
+@media(max-width:640px){.memo-form textarea{font-size:16px}}
+
+.todo-heading,.todo-tools,.todo-bulk,.todo-cat-form,#later-toggle{display:flex;align-items:center;gap:8px}
+.todo-heading{gap:12px;flex-wrap:wrap}
+.todo-name{font-family:var(--font-body);letter-spacing:-.045em;font-size:17px;font-weight:700;color:color-mix(in srgb,var(--accent) 45%,var(--fg))}
+.todo-tools{padding:0 5px 6px 3px;min-height:36px;color:var(--muted);font-size:13px;font-weight:600}
+.todo-count{margin-left:auto;font-size:12px}
+.todo-tools .todo-pencil{margin-right:-6px}
+.todo-tools .todo-pencil:hover,.todo-tools .todo-pencil[aria-pressed=true]{background:var(--accent-soft);color:var(--fg)}
+.todo-write{display:grid;gap:12px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.todo-cats{gap:6px}
+.todo-cats .cat-chip{height:30px;padding:4px 10px;font-size:12px;font-weight:600}
+.todo-cats .cat-chip[aria-pressed=true]{background:color-mix(in srgb,var(--c) 24%,var(--surface));border-color:color-mix(in srgb,var(--c) 70%,var(--line))}
+.todo-cats .cat-new{border-style:dashed;color:var(--muted)}
+.todo-cat-form{flex-wrap:wrap}
+.todo-cat-form .field{min-width:96px}
+.todo-cat-form input[type=color]{width:32px;height:32px;padding:2px;border:1px solid var(--line);background:var(--surface);border-radius:8px;cursor:pointer}
+.todo-date-field{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted);font-weight:600}
+.todo-date-field input,.memo-edit select,.memo-edit input{max-width:100%;min-width:0;padding:5px 9px;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:9px}
+.todo-bulk{gap:6px;flex-wrap:wrap}
+.todo-bulk .stop-bulk{margin-left:auto}
+.todo-bulk button:disabled{opacity:.45;cursor:default}
+.todo-open ul + h3{margin-top:14px}
+.todo-open h3{margin:0 0 3px;font-size:inherit}
+.todo-when{font-size:12px;color:var(--muted);align-self:center;white-space:nowrap}
+.memo-group .picked .box{background:var(--p1);border-color:var(--p1);color:var(--surface)}
+.memo-group .picked .memo-text{color:var(--p1)}
+#later-toggle{width:100%;border:1px dashed color-mix(in srgb,var(--line) 75%,var(--muted));border-radius:16px;background:var(--surface);font-size:14px;padding:14px 18px;font-weight:650;flex-wrap:wrap}
+#later-toggle:hover{border-color:var(--muted)}
+#later-toggle .todo-name{margin-left:auto;font-size:15px}
+.later-mark{width:24px;height:24px;border-radius:50%;background:var(--accent-soft);line-height:23px;font-size:18px}
+#later-panel .mseg{display:flex;margin-bottom:12px}
+#later-panel .mseg button{flex:1;padding:8px 4px}
+#later-panel .num{font-size:12px}
+@media(max-width:420px){
+  #later-toggle{padding:12px;gap:6px;font-size:13px}
+  #later-toggle .todo-name{font-size:14px}
+  .todo-bulk .btn.sm{padding:0 8px}
+  .memo-edit select,.memo-edit input,.todo-date-field input{font-size:16px}
+}
 
 /* ---------- my page ---------- */
 .my{max-width:640px;width:100%}
@@ -534,12 +604,13 @@ body.pasting .toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="lg-oo" viewBox="-8 -8 116 116"><circle cx="27" cy="50" r="17" fill="none" stroke="currentColor" stroke-width="8"/><circle cx="73" cy="50" r="21" fill="currentColor"/></symbol><symbol id="lg-wm" viewBox="-4 -4 172 52"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 0V30"/><circle cx="10" cy="20" r="10"/><circle cx="42" cy="20" r="10"/><circle cx="74" cy="20" r="10"/><path d="M96 10V30"/><path d="M109 30V20a10 10 0 0 1 20 0V30"/><circle cx="151" cy="20" r="10"/><path d="M161 10V34c0 4-3 7-8 7H146"/></g><circle cx="96" cy="1.5" r="3.6" fill="currentColor"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="memo-icon" viewBox="0 0 24 24"><rect x="5" y="3" width="15" height="18" rx="3"/><path d="M3 8h4m-4 4h4m-4 4h4m4-8h5m-5 4h4"/></symbol><symbol id="lg-oo" viewBox="-8 -8 116 116"><circle cx="27" cy="50" r="17" fill="none" stroke="currentColor" stroke-width="8"/><circle cx="73" cy="50" r="21" fill="currentColor"/></symbol><symbol id="lg-wm" viewBox="-4 -4 172 52"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 0V30"/><circle cx="10" cy="20" r="10"/><circle cx="42" cy="20" r="10"/><circle cx="74" cy="20" r="10"/><path d="M96 10V30"/><path d="M109 30V20a10 10 0 0 1 20 0V30"/><circle cx="151" cy="20" r="10"/><path d="M161 10V34c0 4-3 7-8 7H146"/></g><circle cx="96" cy="1.5" r="3.6" fill="currentColor"/></symbol></defs></svg>
 
 <div class="shell">
 <main class="page">
 <nav class="rail" aria-label="메뉴">
   <a href="#home" class="rail-item" data-nav="home" title="홈"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg><span class="sr">홈</span></a>
+  <a href="#memo" class="rail-item" data-nav="memo" title="오늘의 투두 · todooing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#memo-icon"/></svg><span class="sr">오늘의 투두 · todooing</span></a>
   <a href="#my" class="rail-item" data-nav="my" title="마이페이지"><span class="avatar sm" id="rail-avatar" aria-hidden="true"></span><span class="sr">마이페이지</span></a>
   <button class="rail-login" id="rail-login" data-acc="login">로그인</button>
 </nav>
@@ -569,6 +640,70 @@ body.pasting .toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
     <a class="linkbtn" href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>
     <button class="linkbtn" id="reset">예시 데이터로 되돌리기</button>
   </div>
+</div>
+
+<div class="view my" id="v-memo" hidden>
+  <a href="#home" class="brand" aria-label="dooing 홈"><svg class="lg-oo" viewBox="-8 -8 116 116" aria-hidden="true"><use href="#lg-oo"/></svg><svg class="lg-wm" viewBox="-4 -4 172 52" aria-hidden="true"><use href="#lg-wm"/></svg></a>
+  <header class="memo-head">
+    <div class="todo-heading"><h1 class="my-title">오늘의 투두</h1><span class="todo-name">todooing</span></div>
+    <p>여기에 적은 투두는 홈과 캘린더에 표시되지 않아요.</p>
+  </header>
+  <section class="card memo-empty" id="memo-status">
+    <span id="memo-message" role="status"></span>
+    <button class="btn" id="memo-login" data-acc="login" hidden>로그인</button>
+  </section>
+  <section class="todo-panel" data-period="today" hidden></section>
+  <button id="later-toggle" aria-expanded="false" aria-controls="later-panel" hidden>
+    <span class="later-mark" aria-hidden="true">+</span>
+    <span id="later-title">내일 · 미래의 투두 추가</span>
+    <span class="todo-name">doooooing</span>
+  </button>
+  <div id="later-panel" hidden>
+    <div class="mseg" role="group" aria-label="투두 기간">
+      <button data-period-tab="tomorrow">내일의 투두 <span class="num"></span></button>
+      <button data-period-tab="future">미래의 투두 <span class="num"></span></button>
+    </div>
+    <section class="todo-panel" data-period="tomorrow" hidden></section>
+    <section class="todo-panel" data-period="future" hidden></section>
+  </div>
+  <template id="todo-template">
+    <div class="todo-tools">
+      <span class="todo-date"></span>
+      <span class="todo-count num"></span>
+      <button class="rt todo-pencil" type="button" title="편집">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6 4 4M4 20l4.5-1L20 7.5a2 2 0 0 0 0-3l-.5-.5a2 2 0 0 0-3 0L5 15.5z"/></svg>
+      </button>
+    </div>
+    <div class="card memo-card">
+      <div class="todo-write">
+        <form class="memo-form memo-add">
+          <textarea rows="1" required></textarea>
+          <button class="btn primary" type="submit">추가</button>
+        </form>
+        <div class="cat-chips todo-cats"></div>
+        <form class="todo-cat-form" hidden>
+          <label class="field grow"><input name="category" maxlength="12" autocomplete="off" placeholder="카테고리 이름" aria-label="카테고리 이름" required></label>
+          <input type="color" name="color" aria-label="카테고리 색">
+          <button class="btn sm cat-close" type="button">취소</button>
+          <button class="btn sm primary" type="submit">저장</button>
+        </form>
+      </div>
+      <div class="todo-bulk" hidden>
+        <button class="btn sm danger remove-all">전체 삭제</button>
+        <button class="btn sm danger remove-selected" disabled>선택 삭제</button>
+        <button class="btn sm stop-bulk">취소</button>
+      </div>
+      <div class="memo-empty todo-empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#memo-icon"/></svg>
+        <span></span>
+      </div>
+      <div class="memo-group todo-open"></div>
+      <details class="memo-group todo-done" open>
+        <summary>완료 <span class="num"></span></summary>
+        <ul class="list"></ul>
+      </details>
+    </div>
+  </template>
 </div>
 
 <div class="view my" id="v-my" hidden>
@@ -781,7 +916,7 @@ try {
   localStorage.removeItem('harupan.ts');
 } catch (e) {}
 const STORE = 'dooing.v1';
-const state = { items: [], projects: [], calMonth: null, calView: 'all' };
+const state = { items: [], projects: [], memos: [], memoCategories: [], calMonth: null, calView: 'all' };
 try { localStorage.removeItem('dooing.cv'); const cv = localStorage.getItem('dooing.cv2'); if (cv === 'event' || cv === 'task' || cv === 'all') state.calView = cv; } catch (e) {} // 기본은 All (예전 저장값은 비움)
 let clip = null; // 복사해 둔 할 일 { id }
 const taskChip = x => {
@@ -833,6 +968,9 @@ function seed() {
 // 예전 데이터: 카테고리 하나를 일정·할 일이 같이 썼음 → 일정용 사본(e-…)을 만들어 나눔
 function migrate(v) {
   v.projects = v.projects || [];
+  if (!Array.isArray(v.memos)) v.memos = [];
+  if (!Array.isArray(v.memoCategories)) v.memoCategories = [];
+  for (const m of v.memos) if (m.date === undefined) m.date = key(TODAY());
   const old = v.projects.filter(p => !p.kind);
   if (old.length) {
     const ids = new Set(old.map(p => p.id));
@@ -848,7 +986,10 @@ function load() {
   try { const raw = localStorage.getItem(STORE); if (raw) { const v = JSON.parse(raw); if (v && Array.isArray(v.items)) return migrate(v); } } catch (e) {}
   return migrate(seed());
 }
-function save() { try { localStorage.setItem(STORE, JSON.stringify({ items: state.items, projects: state.projects })); } catch (e) {} queueCloudSave(); }
+const plannerData = () => ({ items: state.items, projects: state.projects, memos: state.memos, memoCategories: state.memoCategories });
+// 공용 브라우저에서 계정 투두가 로컬 전용 모드에 노출되지 않도록 구분한다.
+const localData = () => JSON.stringify({ ...plannerData(), memoOwner: cloud.user?.id });
+function save() { try { localStorage.setItem(STORE, localData()); } catch (e) {} queueCloudSave(); }
 const proj = id => state.projects.find(p => p.id === id);
 const cats = kind => state.projects.filter(p => p.kind === kind);
 const newId = () => 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -1589,9 +1730,296 @@ function renderProfile() {
   document.querySelectorAll('[data-late]').forEach(b => { const on = b.dataset.late === (prefs.late || 'all'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   document.querySelectorAll('[data-mode]').forEach(b => { const on = b.dataset.mode === (prefs.mode || 'system'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
 }
+/* ---------- todooing / doooooing: 홈·달력과 독립된 투두 ---------- */
+const memoPage = $('#v-memo');
+const canWriteMemo = () => !sb || (cloud.user && cloud.loaded);
+const periodNames = { today: '오늘의 투두', tomorrow: '내일의 투두', future: '미래의 투두' };
+const panels = [...memoPage.querySelectorAll('[data-period]')];
+const later = $('#later-panel');
+const selectedTodos = new Set();
+let bulkPanel = null, laterTab = 'tomorrow', renderedDay = '';
+const dayKey = offset => key(addDays(TODAY(), offset));
+// 날짜 미정은 null, 이전 버전에서 날짜가 없던 투두는 오늘 목록으로 옮긴다.
+function periodOf(m) {
+  if (m.date === null) return 'future';
+  if (!m.date || m.date <= renderedDay) return 'today';
+  return m.date === dayKey(1) ? 'tomorrow' : 'future';
+}
+function periodDate(period, form) {
+  if (period === 'future') return $('input[type=date]', form).value || null;
+  return dayKey(period === 'today' ? 0 : 1);
+}
+for (const panel of panels) {
+  const period = panel.dataset.period, title = periodNames[period];
+  panel.setAttribute('aria-label', title);
+  panel.append($('#todo-template').content.cloneNode(true));
+  $('.todo-pencil', panel).setAttribute('aria-label', title + ' 편집');
+  $('.memo-add textarea', panel).placeholder = title + ' 입력';
+  $('.memo-add textarea', panel).setAttribute('aria-label', title + ' 입력');
+  $('.todo-empty span', panel).textContent = '아직 ' + title + '가 없어요.';
+  if (period === 'future') {
+    $('.memo-add', panel).insertAdjacentHTML('afterbegin',
+      '<label class="todo-date-field">날짜 지정 (선택)<input type="date" aria-label="미래의 투두 날짜"></label>');
+  }
+}
+function resetTodoUI() {
+  bulkPanel = null; selectedTodos.clear();
+  laterTab = 'tomorrow'; later.hidden = true;
+  for (const panel of panels) {
+    panel.dataset.category = '';
+    panel.querySelectorAll('form').forEach(form => form.reset());
+    $('.todo-cat-form', panel).hidden = true;
+    $('.memo-add textarea', panel).style.height = '';
+    $('.todo-open', panel).replaceChildren();
+    $('.todo-done ul', panel).replaceChildren();
+    $('.todo-done', panel).open = true;
+  }
+}
+function renderTodoCats(panel) {
+  const selected = panel.dataset.category || '';
+  if (!state.memoCategories.some(c => c.id === selected)) panel.dataset.category = '';
+  const choices = [{id:'', name:'미분류', color:'var(--accent)'}, ...state.memoCategories];
+  $('.todo-cats', panel).innerHTML = choices.map(c =>
+    `<button class="cat-chip" data-todo-cat="${esc(c.id)}" aria-pressed="${panel.dataset.category === c.id}" style="--c:${esc(c.color)}">${c.id ? '<span class="cdot"></span>' : ''}${esc(c.name)}</button>`
+  ).join('') + '<button class="cat-chip cat-new">＋ 카테고리 추가</button>';
+}
+function memoRow(m, picking) {
+  const row = document.createElement('li'), picked = selectedTodos.has(m.id);
+  row.className = 'row' + (picking ? (picked ? ' picked' : '') : (m.done ? ' done' : ''));
+  row.dataset.memoId = m.id;
+  row.innerHTML = `
+    <button type="button" class="rt memo-toggle" role="checkbox" aria-checked="${picking ? picked : !!m.done}"><span class="box" aria-hidden="true">${IC.check}</span></button>
+    <button type="button" class="row-title memo-text" title="${picking ? '삭제할 투두 선택' : '투두 수정'}"></button>`;
+  $('.memo-text', row).textContent = m.text;
+  $('.memo-toggle', row).setAttribute('aria-label', (picking ? '삭제 선택 ' : '완료 ') + m.text);
+  if (m.date && (m.date < renderedDay || periodOf(m) === 'future')) {
+    const date = document.createElement('span');
+    date.className = 'todo-when';
+    date.textContent = m.date < renderedDay ? boxDate(m.date) : m.date.slice(5).replace('-', '/');
+    date.title = m.date;
+    row.append(date);
+  }
+  return row;
+}
+function renderPanel(panel, rows, edits) {
+  const period = panel.dataset.period, picking = bulkPanel === panel;
+  const done = rows.filter(m => m.done), open = rows.filter(m => !m.done);
+  $('.todo-date', panel).textContent = period === 'future' ? '날짜 미정 또는 모레부터' : longDate(period === 'today' ? renderedDay : dayKey(1));
+  $('.todo-count', panel).textContent = rows.length ? `${done.length} / ${rows.length} 완료` : '';
+  const pencil = $('.todo-pencil', panel);
+  pencil.hidden = !rows.length;
+  pencil.setAttribute('aria-pressed', picking);
+  $('.todo-write', panel).hidden = picking;
+  $('.todo-bulk', panel).hidden = !picking;
+  $('.remove-selected', panel).textContent = picking && selectedTodos.size ? `선택 삭제 (${selectedTodos.size})` : '선택 삭제';
+  $('.remove-selected', panel).disabled = !selectedTodos.size;
+  $('.todo-empty', panel).hidden = !!rows.length;
+  renderTodoCats(panel);
+  const minDate = $('.memo-add input[type=date]', panel);
+  if (minDate) minDate.min = dayKey(2);
+  const groups = $('.todo-open', panel), finished = $('.todo-done', panel);
+  groups.hidden = !open.length;
+  groups.replaceChildren();
+  const makeRow = m => edits.get(m.id) || memoRow(m, picking);
+  const categories = new Map(state.memoCategories.map(c => [c.id, c]));
+  const byCat = new Map();
+  for (const m of open) {
+    const category = categories.get(m.category);
+    if (!byCat.has(category)) byCat.set(category, []);
+    byCat.get(category).push(m);
+  }
+  for (const [cat, items] of byCat) {
+    const header = document.createElement('h3'), list = document.createElement('ul');
+    header.innerHTML = `<span class="t-label">${cat ? esc(cat.name) : '미분류'} <span class="num">${items.length}</span></span>`;
+    header.style.setProperty('--c', cat?.color || 'var(--accent)');
+    list.className = 'list';
+    list.append(...items.map(makeRow));
+    groups.append(header, list);
+  }
+  finished.hidden = !done.length;
+  $('.num', finished).textContent = done.length;
+  $('ul', finished).replaceChildren(...done.map(makeRow));
+}
+function renderMemos() {
+  const writable = canWriteMemo(), guest = viewOnly() && cloud.ready;
+  renderedDay = dayKey(0);
+  $('#memo-status').hidden = !!writable;
+  $('#memo-login').hidden = !guest;
+  $('#memo-message').textContent = guest ? '로그인하면 투두를 쓸 수 있어요.' : cloud.status || '투두를 불러오는 중이에요.';
+  const groups = {today:[], tomorrow:[], future:[]};
+  if (writable) for (const m of state.memos) groups[periodOf(m)].push(m);
+  if (bulkPanel) {
+    const items = groups[bulkPanel.dataset.period];
+    if (!items.length) bulkPanel = null;
+    for (const id of selectedTodos) if (!items.some(m => m.id === id)) selectedTodos.delete(id);
+  }
+  const toggle = $('#later-toggle'), count = groups.tomorrow.length + groups.future.length;
+  toggle.hidden = !writable;
+  if (!writable) later.hidden = true;
+  toggle.setAttribute('aria-expanded', !later.hidden);
+  $('.later-mark', toggle).textContent = later.hidden ? '+' : '−';
+  $('#later-title').textContent = '내일 · 미래의 투두' + (count ? ' ' + count : later.hidden ? ' 추가' : '');
+  for (const tab of later.querySelectorAll('[data-period-tab]')) {
+    const period = tab.dataset.periodTab;
+    tab.classList.toggle('on', period === laterTab);
+    tab.setAttribute('aria-pressed', period === laterTab);
+    $('.num', tab).textContent = groups[period].length || '';
+  }
+  const edits = new Map([...memoPage.querySelectorAll('.memo-edit')].map(form => [form.parentElement.dataset.memoId, form.parentElement]));
+  for (const panel of panels) {
+    const period = panel.dataset.period;
+    panel.hidden = !writable || (period !== 'today' && (later.hidden || period !== laterTab));
+    renderPanel(panel, groups[period], edits);
+  }
+}
+function sizeMemo(input) {
+  input.style.height = 'auto';
+  input.style.height = input.scrollHeight + 'px';
+}
+memoPage.addEventListener('input', e => {
+  if (e.target.matches('textarea')) sizeMemo(e.target);
+});
+memoPage.addEventListener('keydown', e => {
+  if (e.isComposing || e.keyCode === 229) return;
+  if (e.key === 'Escape' && bulkPanel) { setBulk(null); return; }
+  if (!e.target.matches('textarea')) return;
+  if (e.key === 'Escape') e.target.form.querySelector('.memo-cancel')?.click();
+  if (e.key === 'Enter' && !e.shiftKey && !matchMedia('(pointer:coarse)').matches) {
+    e.preventDefault(); e.target.form.requestSubmit();
+  }
+});
+function editTodo(row, m) {
+  row.innerHTML = `<form class="memo-form memo-edit">
+    <textarea rows="1" aria-label="투두 수정" required></textarea>
+    <select aria-label="카테고리"><option value="">미분류</option></select>
+    <label class="todo-date-field">날짜<input type="date" aria-label="투두 날짜"></label>
+    <button class="btn memo-cancel" type="button">취소</button>
+    <button class="btn primary" type="submit">저장</button>
+  </form>`;
+  const select = $('select', row);
+  for (const c of state.memoCategories) select.add(new Option(c.name, c.id));
+  select.value = m.category || '';
+  $('input', row).value = m.date ?? '';
+  const input = $('textarea', row);
+  input.value = m.text; sizeMemo(input); input.focus();
+}
+function addTodoCategory(form, panel) {
+  const name = form.elements.category.value.trim();
+  if (!name || name === '미분류' || state.memoCategories.some(c => c.name === name)) {
+    toast(name ? '이미 있는 카테고리예요' : '카테고리 이름을 입력해 주세요');
+    form.elements.category.focus(); return;
+  }
+  const category = {id:newId(), name, color:form.elements.color.value};
+  state.memoCategories.push(category);
+  for (const select of memoPage.querySelectorAll('.memo-edit select')) select.add(new Option(name, category.id));
+  panel.dataset.category = category.id;
+  form.reset(); form.hidden = true;
+  save(); renderMemos();
+  $('.memo-add textarea', panel).focus();
+}
+memoPage.addEventListener('submit', e => {
+  e.preventDefault();
+  if (!canWriteMemo()) return;
+  const form = e.target, panel = form.closest('[data-period]');
+  if (form.matches('.todo-cat-form')) { addTodoCategory(form, panel); return; }
+  const input = $('textarea', form), text = input.value.trim();
+  if (!text) { input.focus(); toast('내용을 입력해 주세요'); return; }
+  const row = form.closest('[data-memo-id]');
+  if (row) {
+    const m = state.memos.find(m => m.id === row.dataset.memoId);
+    if (!m) return;
+    m.text = text;
+    m.category = $('select', form).value;
+    m.date = $('input', form).value || null;
+    row.remove();
+    if (periodOf(m) !== panel.dataset.period) toast(periodNames[periodOf(m)] + '로 옮겼어요');
+  } else {
+    const date = periodDate(panel.dataset.period, form);
+    state.memos.unshift({ id:newId(), text, done:false, date, category:panel.dataset.category });
+    input.value = ''; sizeMemo(input); input.focus();
+  }
+  save(); renderMemos();
+});
+function setBulk(panel) {
+  if (panel && $('.memo-edit', panel)) { toast('수정 중인 투두를 먼저 저장하거나 취소해 주세요'); return; }
+  bulkPanel = panel;
+  selectedTodos.clear();
+  if (panel) $('.todo-done', panel).open = true;
+  renderMemos();
+}
+async function deleteTodos(panel, all) {
+  if (panel !== bulkPanel) return;
+  const period = panel.dataset.period;
+  const targets = state.memos.filter(m => periodOf(m) === period && (all || selectedTodos.has(m.id)));
+  if (!targets.length) return;
+  const msg = `${periodNames[period]}에서 ${all ? '전체' : '선택한'} ${targets.length}개를 삭제할까요?\n삭제한 투두는 복구할 수 없어요.`;
+  if (!await confirmBox(msg)) return;
+  if (!canWriteMemo() || panel !== bulkPanel || renderedDay !== dayKey(0) || targets.some(m => !state.memos.includes(m))) {
+    toast('목록이 바뀌었어요. 다시 선택해 주세요.'); setBulk(null); return;
+  }
+  const removed = new Set(targets);
+  state.memos = state.memos.filter(m => !removed.has(m));
+  save(); setBulk(null);
+  toast(`투두 ${targets.length}개를 삭제했어요`);
+}
+memoPage.addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn || !canWriteMemo()) return;
+  if (btn.id === 'later-toggle') {
+    later.hidden = !later.hidden;
+    if (!later.hidden && !state.memos.some(m => periodOf(m) === 'tomorrow') && state.memos.some(m => periodOf(m) === 'future')) laterTab = 'future';
+    setBulk(null);
+    if (!later.hidden) later.scrollIntoView({block:'nearest', behavior:calmMotion() ? 'instant' : 'smooth'});
+    return;
+  }
+  if (btn.dataset.periodTab) { laterTab = btn.dataset.periodTab; setBulk(null); return; }
+  const panel = btn.closest('[data-period]');
+  if (!panel) return;
+  if (btn.matches('.todo-pencil,.stop-bulk')) { setBulk(bulkPanel === panel ? null : panel); return; }
+  if (btn.matches('.remove-all,.remove-selected')) { deleteTodos(panel, btn.matches('.remove-all')); return; }
+  if (btn.matches('[data-todo-cat]')) {
+    panel.dataset.category = btn.dataset.todoCat;
+    renderTodoCats(panel);
+    $('.memo-add textarea', panel).focus(); return;
+  }
+  if (btn.matches('.cat-new,.cat-close')) {
+    const form = $('.todo-cat-form', panel);
+    form.hidden = !form.hidden;
+    if (!form.hidden) {
+      const colors = CAT_COLORS[0];
+      form.elements.color.value = colors[state.memoCategories.length % colors.length];
+      form.elements.category.focus();
+    } else form.reset();
+    return;
+  }
+  const row = btn.closest('[data-memo-id]');
+  if (!row) return;
+  const m = state.memos.find(m => m.id === row.dataset.memoId);
+  if (!m) return;
+  if (bulkPanel === panel) {
+    selectedTodos.has(m.id) ? selectedTodos.delete(m.id) : selectedTodos.add(m.id);
+  } else if (btn.matches('.memo-text')) { editTodo(row, m); return; }
+  else if (btn.matches('.memo-cancel')) { row.replaceWith(memoRow(m, false)); return; }
+  else if (btn.matches('.memo-toggle')) { m.done = !m.done; save(); }
+  else return;
+  renderMemos();
+  const updated = $(`[data-memo-id="${CSS.escape(m.id)}"] .memo-toggle`, panel);
+  updated?.focus({preventScroll:true});
+});
+function refreshTodoDay() {
+  if (!memoPage.hidden && renderedDay !== dayKey(0)) setBulk(null);
+}
+document.addEventListener('visibilitychange', refreshTodoDay);
+
 function route() {
   if (location.hash === '#my' && typeof viewOnly === 'function' && viewOnly() && cloud.ready) { history.replaceState(null, '', location.pathname + '#home'); }
-  const v = location.hash === '#my' ? 'my' : 'home';
+  const v = location.hash === '#my' ? 'my' : location.hash === '#memo' ? 'memo' : 'home';
+  memoPage.hidden = v !== 'memo';
+  if (memoPage.hidden && bulkPanel) setBulk(null);
+  if (v === 'memo') {
+    if (clip) { clip = null; renderAll(); }
+    renderMemos();
+  }
   $('#v-home').hidden = v !== 'home';
   $('#v-my').hidden = v !== 'my';
   document.querySelectorAll('[data-nav]').forEach(a => { const on = a.dataset.nav === v; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -1723,8 +2151,9 @@ document.addEventListener('keydown', e => {
 window.addEventListener('resize', () => { if (pop.open) placePop(); });
 const resetBtn = $('#reset');
 resetBtn.addEventListener('click', () => {
-  if (!resetBtn.dataset.armed) { resetBtn.dataset.armed = '1'; resetBtn.classList.add('warn'); resetBtn.textContent = '한 번 더 누르면 모든 변경이 지워져요'; return; }
-  const s = migrate(seed()); state.items = s.items; state.projects = s.projects; save();
+  if (!resetBtn.dataset.armed) { resetBtn.dataset.armed = '1'; resetBtn.classList.add('warn'); resetBtn.textContent = '한 번 더 누르면 투두를 포함한 모든 변경이 지워져요'; return; }
+  const s = migrate(seed()); state.items = s.items; state.projects = s.projects;
+  state.memos = []; state.memoCategories = []; resetTodoUI(); renderMemos(); save();
   resetBtn.dataset.armed = ''; resetBtn.classList.remove('warn'); resetBtn.textContent = '예시 데이터로 되돌리기';
   pop.open = false; renderAll(); toast('예시 데이터로 되돌렸어요');
 });
@@ -1735,18 +2164,21 @@ const CLOUD_URL = 'https://wskgoteitvfcbqbyerhg.supabase.co';
 const CLOUD_KEY = 'sb_publishable_8Ra6385EIPcvsj9jMOebQw_h-XIkD0k'; // 공개(publishable) 키: 웹에 노출돼도 되는 키. 데이터는 RLS로 본인 것만 접근
 const CLOUD_HOST = /(^|\.)github\.io$/.test(location.hostname) || ['localhost', '127.0.0.1'].includes(location.hostname);
 const sb = CLOUD_URL && CLOUD_KEY && CLOUD_HOST && window.supabase ? window.supabase.createClient(CLOUD_URL, CLOUD_KEY) : null;
-const cloud = { user: null, timer: null, last: null, status: '', msg: '', providers: {}, ready: false, mode: 'login' };
+const cloud = { user: null, loaded: false, timer: null, last: null, status: '', msg: '', providers: {}, ready: false, mode: 'login' };
 const isGuest = () => { try { return localStorage.getItem('dooing.guest') === '1'; } catch (e) { return false; } };
 const setGuest = on => { try { on ? localStorage.setItem('dooing.guest', '1') : localStorage.removeItem('dooing.guest'); } catch (e) {} };
 const BACK_TO = () => location.origin + location.pathname; // 해시(#)를 붙이면 Supabase가 붙이는 #access_token과 겹쳐서 로그인이 안 읽힘
 
 function queueCloudSave() { if (!sb || !cloud.user) return; clearTimeout(cloud.timer); cloud.timer = setTimeout(pushCloud, 800); }
 async function pushCloud() {
-  if (!sb || !cloud.user) return;
+  if (!sb || !cloud.user || !cloud.loaded) return;
+  const user = cloud.user.id;
   clearTimeout(cloud.timer);
   const ts = new Date().toISOString();
-  const { error } = await sb.from('user_data').upsert({ user_id: cloud.user.id, data: { items: state.items, projects: state.projects }, prefs, updated_at: ts });
+  const { error } = await sb.from('user_data').upsert({ user_id: cloud.user.id, data: plannerData(), prefs, updated_at: ts });
+  if (cloud.user?.id !== user) return;
   if (!error) cloud.last = ts;
+  else if (!memoPage.hidden) toast('투두를 계정에 저장하지 못했어요. 인터넷 연결을 확인해 주세요.');
   cloud.status = error ? '계정에 저장하지 못했어요. 인터넷 연결을 확인해 주세요.' : '계정에 저장됨';
   renderAccount();
 }
@@ -1762,9 +2194,18 @@ function clearSamples() {
 }
 async function pullCloud(first) {
   if (!sb || !cloud.user) return;
-  const { data: row, error } = await sb.from('user_data').select('data, prefs, updated_at').eq('user_id', cloud.user.id).maybeSingle();
-  if (error) { cloud.status = '계정 데이터를 불러오지 못했어요. 잠시 후 다시 열어 주세요.'; renderAccount(); return; }
+  const user = cloud.user.id;
+  const { data: row, error } = await sb.from('user_data').select('data, prefs, updated_at').eq('user_id', user).maybeSingle();
+  if (cloud.user?.id !== user) return;
+  if (error) {
+    cloud.status = '계정 데이터를 불러오지 못했어요. 잠시 후 다시 열어 주세요.';
+    renderAccount();
+    if (!cloud.loaded) renderMemos();
+    return;
+  }
+  cloud.loaded = true;
   if (!row) {
+    renderMemos();
     // 첫 로그인: 이 기기에 있던 데이터를 계정으로 옮김
     const meta = cloud.user.user_metadata || {};
     if (!prefs.name && (meta.full_name || meta.name || meta.nickname)) { prefs.name = meta.full_name || meta.name || meta.nickname; renderProfile(); }
@@ -1772,12 +2213,13 @@ async function pullCloud(first) {
     return;
   }
   if (cloud.last && row.updated_at <= cloud.last) return;
-  if (first) { try { localStorage.setItem(STORE + '.before-login', JSON.stringify({ items: state.items, projects: state.projects })); } catch (e) {} }
+  if (first) { try { localStorage.setItem(STORE + '.before-login', localData()); } catch (e) {} }
   const v = migrate({ items: [], projects: [], ...(row.data || {}) });
-  state.items = v.items; state.projects = v.projects;
+  state.items = v.items; state.projects = v.projects; state.memos = v.memos; state.memoCategories = v.memoCategories;
+  renderMemos();
   Object.keys(prefs).forEach(k => delete prefs[k]); Object.assign(prefs, row.prefs || {});
   cloud.last = row.updated_at;
-  try { localStorage.setItem(STORE, JSON.stringify({ items: state.items, projects: state.projects })); localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
+  try { localStorage.setItem(STORE, localData()); localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {}
   applyTheme(); applyMain(); renderAll(); renderProfile();
   if (!$('#v-my').hidden) { renderCats(); renderMain(); }
   cloud.status = '계정에 저장됨'; renderAccount();
@@ -1949,6 +2391,14 @@ if (sb) {
   sb.auth.onAuthStateChange((event, session) => {
     const u = session ? session.user : null, prev = cloud.user && cloud.user.id;
     cloud.user = u; cloud.ready = true; syncViewOnly();
+    if (!u || u.id !== prev) {
+      clearTimeout(cloud.timer);
+      cloud.loaded = false; cloud.status = '';
+      state.memos = [];
+      state.memoCategories = [];
+      resetTodoUI();
+      renderMemos();
+    }
     if (event === 'PASSWORD_RECOVERY') { cloud.mode = 'recover'; cloud.msg = ''; }
     if (u) setGuest(false);
     if (u && u.id !== prev) { cloud.last = null; cloud.msg = ''; setTimeout(() => pullCloud(true), 0); }
@@ -1970,6 +2420,8 @@ if (sb) {
 /* ---------- boot ---------- */
 const data = load();
 state.items = data.items; state.projects = data.projects;
+// 계정 모드에서는 로그인한 사용자의 데이터가 도착한 뒤에만 투두를 보여 준다.
+if (!sb && !data.memoOwner) { state.memos = data.memos; state.memoCategories = data.memoCategories; }
 const t0 = TODAY();
 state.calMonth = new Date(t0.getFullYear(), t0.getMonth(), 1);
 NARROW.addEventListener('change', () => renderToday());
@@ -1978,7 +2430,7 @@ applyMain();
 renderAll();
 route();
 renderAccount();
-setInterval(() => { if (!pop.open) renderToday(); }, 60000);
+setInterval(() => { if (!pop.open) renderToday(); refreshTodoDay(); }, 60000);
 // 설치형(PWA)용 서비스워커: https 또는 localhost에서만 등록
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
