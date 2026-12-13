@@ -153,17 +153,26 @@ body.pal-dragging,body.pal-dragging *{cursor:grabbing!important}
 .todo-write{display:grid;gap:12px;min-width:0;grid-template-columns:minmax(0,1fr)}
 .todo-cats{gap:6px}
 .todo-cats .cat-chip{height:30px;padding:4px 10px;font-size:12px;font-weight:600}
-.todo-cats .cat-chip[aria-pressed=true]{background:color-mix(in srgb,var(--c) 24%,var(--surface));border-color:color-mix(in srgb,var(--c) 70%,var(--line))}
+.todo-cats .cat-chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .todo-cats .cat-new{border-style:dashed;color:var(--muted)}
 .todo-cat-form{flex-wrap:wrap}
 .todo-cat-form .field{min-width:96px}
-.todo-cat-form input[type=color]{width:32px;height:32px;padding:2px;border:1px solid var(--line);background:var(--surface);border-radius:8px;cursor:pointer}
 .todo-date-field{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted);font-weight:600}
 .todo-date-field input,.memo-edit select,.memo-edit input{max-width:100%;min-width:0;padding:5px 9px;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:9px}
 .todo-bulk{gap:6px;flex-wrap:wrap}
 .todo-bulk .stop-bulk{margin-left:auto}
 .todo-bulk button:disabled{opacity:.45;cursor:default}
-.todo-open ul + h3{margin-top:14px}
+.todo-section + .todo-section{margin-top:14px}
+.todo-grip{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.todo-grip::before{content:"";display:inline-block;width:10px;height:15px;background:radial-gradient(circle,currentColor 1.2px,transparent 1.4px) 0 0/5px 5px}
+.memo-group .rt.todo-grip{margin-right:-7px;color:color-mix(in srgb,var(--muted) 65%,var(--line))}
+.memo-group .rt.todo-grip:hover{color:var(--fg)}
+.memo-group .row:only-child .todo-grip{display:none}
+.todo-section .t-label.todo-grip{padding-left:8px}
+.memo-group .moving{opacity:.35}
+.memo-group .drop-top{box-shadow:0 -2px var(--accent)}
+.memo-group .drop-bottom{box-shadow:0 2px var(--accent)}
+.memo-text{user-select:none;-webkit-user-select:none}
 .todo-open h3{margin:0 0 3px;font-size:inherit}
 .todo-when{font-size:12px;color:var(--muted);align-self:center;white-space:nowrap}
 .memo-group .picked .box{background:var(--p1);border-color:var(--p1);color:var(--surface)}
@@ -683,7 +692,6 @@ body.pasting .toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
         <div class="cat-chips todo-cats"></div>
         <form class="todo-cat-form" hidden>
           <label class="field grow"><input name="category" maxlength="12" autocomplete="off" placeholder="카테고리 이름" aria-label="카테고리 이름" required></label>
-          <input type="color" name="color" aria-label="카테고리 색">
           <button class="btn sm cat-close" type="button">취소</button>
           <button class="btn sm primary" type="submit">저장</button>
         </form>
@@ -1778,9 +1786,9 @@ function resetTodoUI() {
 function renderTodoCats(panel) {
   const selected = panel.dataset.category || '';
   if (!state.memoCategories.some(c => c.id === selected)) panel.dataset.category = '';
-  const choices = [{id:'', name:'미분류', color:'var(--accent)'}, ...state.memoCategories];
+  const choices = [{id:'', name:'미분류'}, ...state.memoCategories];
   $('.todo-cats', panel).innerHTML = choices.map(c =>
-    `<button class="cat-chip" data-todo-cat="${esc(c.id)}" aria-pressed="${panel.dataset.category === c.id}" style="--c:${esc(c.color)}">${c.id ? '<span class="cdot"></span>' : ''}${esc(c.name)}</button>`
+    `<button class="cat-chip" data-todo-cat="${esc(c.id)}" aria-pressed="${panel.dataset.category === c.id}">${esc(c.name)}</button>`
   ).join('') + '<button class="cat-chip cat-new">＋ 카테고리 추가</button>';
 }
 function memoRow(m, picking) {
@@ -1798,6 +1806,13 @@ function memoRow(m, picking) {
     date.textContent = m.date < renderedDay ? boxDate(m.date) : m.date.slice(5).replace('-', '/');
     date.title = m.date;
     row.append(date);
+  }
+  if (!picking) {
+    const grip = document.createElement('button');
+    grip.type = 'button'; grip.className = 'rt todo-grip';
+    grip.title = '끌어서 순서 변경 · ↑ ↓';
+    grip.setAttribute('aria-label', m.text + ' 순서 변경');
+    row.append(grip);
   }
   return row;
 }
@@ -1830,17 +1845,130 @@ function renderPanel(panel, rows, edits) {
   }
   for (const [cat, items] of byCat) {
     const header = document.createElement('h3'), list = document.createElement('ul');
-    header.innerHTML = `<span class="t-label">${cat ? esc(cat.name) : '미분류'} <span class="num">${items.length}</span></span>`;
-    header.style.setProperty('--c', cat?.color || 'var(--accent)');
+    const section = document.createElement('div');
+    section.className = 'todo-section';
+    const canMove = !picking && byCat.size > 1;
+    const label = document.createElement(canMove ? 'button' : 'span');
+    label.className = canMove ? 't-label todo-grip' : 't-label';
+    label.innerHTML = `${cat ? esc(cat.name) : '미분류'} <span class="num">${items.length}</span>`;
+    if (canMove) label.title = '끌어서 카테고리 순서 변경 · ↑ ↓';
+    header.append(label);
     list.className = 'list';
     list.append(...items.map(makeRow));
-    groups.append(header, list);
+    section.append(header, list);
+    groups.append(section);
   }
   finished.hidden = !done.length;
   $('.num', finished).textContent = done.length;
   $('ul', finished).replaceChildren(...done.map(makeRow));
 }
+// 투두의 표시 순서를 저장할 때 다른 기간·카테고리·완료 상태의 자리는 유지한다.
+function moveTodoBlock(block, to, keyboard = false) {
+  const list = block.parentElement, siblings = [...list.children];
+  const from = siblings.indexOf(block);
+  if (!canWriteMemo() || !block.isConnected || from === to || to < 0 || to >= siblings.length) return;
+  siblings.splice(from, 1);
+  siblings.splice(to, 0, block);
+  const rows = siblings.flatMap(el => el.matches('[data-memo-id]') ? [el] : [...el.querySelectorAll('[data-memo-id]')]);
+  const byId = new Map(state.memos.map(m => [m.id, m]));
+  const ordered = rows.map(row => byId.get(row.dataset.memoId));
+  if (ordered.some(m => !m)) return;
+  const moved = new Set(ordered);
+  let i = 0;
+  state.memos = state.memos.map(m => moved.has(m) ? ordered[i++] : m);
+  save(); renderMemos();
+  if (keyboard) {
+    const target = list.matches('.todo-open') ? list.children[to] : $(`[data-memo-id="${CSS.escape(block.dataset.memoId)}"]`, memoPage);
+    target?.querySelector('.todo-grip')?.focus();
+  }
+}
+let todoDrag = null;
+function todoBlock(handle) {
+  return handle.closest('[data-memo-id],.todo-section');
+}
+memoPage.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && todoDrag) { endTodoDrag(false); return; }
+  if (!e.target.closest('.todo-grip') || !['ArrowUp', 'ArrowDown'].includes(e.key)) return;
+  e.preventDefault();
+  const block = todoBlock(e.target);
+  const from = [...block.parentElement.children].indexOf(block);
+  moveTodoBlock(block, from + (e.key === 'ArrowUp' ? -1 : 1), true);
+});
+memoPage.addEventListener('pointerdown', e => {
+  if (!e.isPrimary || e.button !== 0 || todoDrag || !canWriteMemo()) return;
+  const handle = e.target.closest('.todo-grip') || (e.pointerType === 'mouse' && e.target.closest('.memo-text'));
+  if (!handle || handle.closest('[data-period]') === bulkPanel) return;
+  const block = todoBlock(handle), list = block.parentElement;
+  if (list.children.length < 2) return;
+  todoDrag = {block, handle, id:e.pointerId, startY:e.clientY, to:-1};
+  handle.setPointerCapture(e.pointerId);
+});
+function showTodoDrop() {
+  const d = todoDrag;
+  if (!d?.ghost) return;
+  const {block, x, y, ghost} = d;
+  if (!block.isConnected) { endTodoDrag(false); return; }
+  ghost.style.left = x + 'px'; ghost.style.top = y + 'px';
+  d.mark?.classList.remove('drop-top','drop-bottom');
+  const other = [...block.parentElement.children].filter(el => el !== block);
+  const next = other.find(el => {
+    const r = (el.querySelector('h3') || el).getBoundingClientRect();
+    return y < r.top + r.height / 2 + (y < d.startY ? 2 : -2);
+  });
+  d.to = next ? other.indexOf(next) : other.length;
+  d.mark = next || other[other.length - 1];
+  d.mark.classList.add(next ? 'drop-top' : 'drop-bottom');
+  const scroll = y < 46 ? -9 : y > innerHeight - 46 ? 9 : 0;
+  if (scroll) {
+    const before = scrollY;
+    window.scrollBy(0, scroll);
+    if (scrollY !== before) d.frame = requestAnimationFrame(showTodoDrop);
+  }
+}
+memoPage.addEventListener('pointermove', e => {
+  const d = todoDrag;
+  if (!d || e.pointerId !== d.id) return;
+  if (!d.ghost) {
+    if (Math.abs(e.clientY - d.startY) < 5) return;
+    d.ghost = document.createElement('div');
+    d.ghost.className = 'drag-ghost';
+    d.ghost.textContent = $('h3, .memo-text', d.block).textContent;
+    d.ghost.setAttribute('aria-hidden','true');
+    document.body.append(d.ghost);
+    document.body.classList.add('row-dragging');
+    d.block.classList.add('moving');
+  }
+  d.x = e.clientX; d.y = e.clientY;
+  cancelAnimationFrame(d.frame);
+  showTodoDrop();
+});
+function endTodoDrag(commit) {
+  const d = todoDrag;
+  if (!d) return;
+  todoDrag = null;
+  if (d.handle.hasPointerCapture(d.id)) d.handle.releasePointerCapture(d.id);
+  if (!d.ghost) return;
+  cancelAnimationFrame(d.frame);
+  d.ghost.remove();
+  d.mark?.classList.remove('drop-top','drop-bottom');
+  d.block.classList.remove('moving');
+  document.body.classList.remove('row-dragging');
+  if (commit) {
+    // 드롭 직후 합성되는 클릭으로 내용 수정 창이 열리지 않게 한다.
+    const eatClick = e => { e.preventDefault(); e.stopPropagation(); };
+    memoPage.addEventListener('click', eatClick, {capture:true, once:true});
+    setTimeout(() => memoPage.removeEventListener('click', eatClick, true), 0);
+    moveTodoBlock(d.block, d.to);
+  }
+}
+for (const event of ['pointerup','pointercancel','lostpointercapture']) {
+  memoPage.addEventListener(event, e => {
+    if (e.pointerId === todoDrag?.id) endTodoDrag(event === 'pointerup');
+  });
+}
+window.addEventListener('blur', () => endTodoDrag(false));
 function renderMemos() {
+  endTodoDrag(false);
   const writable = canWriteMemo(), guest = viewOnly() && cloud.ready;
   renderedDay = dayKey(0);
   $('#memo-status').hidden = !!writable;
@@ -1909,7 +2037,7 @@ function addTodoCategory(form, panel) {
     toast(name ? '이미 있는 카테고리예요' : '카테고리 이름을 입력해 주세요');
     form.elements.category.focus(); return;
   }
-  const category = {id:newId(), name, color:form.elements.color.value};
+  const category = {id:newId(), name};
   state.memoCategories.push(category);
   for (const select of memoPage.querySelectorAll('.memo-edit select')) select.add(new Option(name, category.id));
   panel.dataset.category = category.id;
@@ -1935,7 +2063,7 @@ memoPage.addEventListener('submit', e => {
     if (periodOf(m) !== panel.dataset.period) toast(periodNames[periodOf(m)] + '로 옮겼어요');
   } else {
     const date = periodDate(panel.dataset.period, form);
-    state.memos.unshift({ id:newId(), text, done:false, date, category:panel.dataset.category });
+    state.memos.push({ id:newId(), text, done:false, date, category:panel.dataset.category });
     input.value = ''; sizeMemo(input); input.focus();
   }
   save(); renderMemos();
@@ -1986,8 +2114,6 @@ memoPage.addEventListener('click', e => {
     const form = $('.todo-cat-form', panel);
     form.hidden = !form.hidden;
     if (!form.hidden) {
-      const colors = CAT_COLORS[0];
-      form.elements.color.value = colors[state.memoCategories.length % colors.length];
       form.elements.category.focus();
     } else form.reset();
     return;
@@ -2015,6 +2141,7 @@ function route() {
   if (location.hash === '#my' && typeof viewOnly === 'function' && viewOnly() && cloud.ready) { history.replaceState(null, '', location.pathname + '#home'); }
   const v = location.hash === '#my' ? 'my' : location.hash === '#memo' ? 'memo' : 'home';
   memoPage.hidden = v !== 'memo';
+  if (memoPage.hidden) endTodoDrag(false);
   if (memoPage.hidden && bulkPanel) setBulk(null);
   if (v === 'memo') {
     if (clip) { clip = null; renderAll(); }
