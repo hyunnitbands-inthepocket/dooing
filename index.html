@@ -160,9 +160,11 @@ body.pal-dragging,body.pal-dragging *{cursor:grabbing!important}
 .todo-bulk button:disabled{opacity:.45;cursor:default}
 .todo-section + .todo-section{margin-top:14px}
 .todo-grip{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
-.todo-grip::before{content:"";display:inline-block;width:10px;height:15px;background:radial-gradient(circle,currentColor 1.2px,transparent 1.4px) 0 0/5px 5px}
-.memo-group .rt.todo-grip{margin-right:-7px;color:color-mix(in srgb,var(--muted) 65%,var(--line))}
-.memo-group .rt.todo-grip:hover{color:var(--fg)}
+/* 작은 두 줄만 보이게 하고 손가락으로 잡는 영역은 유지한다. */
+.todo-grip::before{content:"";width:10px;height:1px;border-radius:1px;background:currentColor;box-shadow:0 4px currentColor;transform:translateY(-2px)}
+.memo-group .rt.todo-grip{margin-right:-7px;color:color-mix(in srgb,var(--muted) 58%,var(--line));transition:color .15s}
+.memo-group .rt.todo-grip:is(:hover,:focus-visible,:active){color:var(--fg);background:transparent}
+.todo-section h3 .todo-grip::before{width:8px;box-shadow:0 3px currentColor}
 .memo-group .row:only-child .todo-grip{display:none}
 .todo-section h3 .rt.todo-grip{width:32px;height:32px;margin-block:-4px}
 .todo-section h3:has(.todo-grip) .t-label{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -971,6 +973,8 @@ function migrate(v) {
   v.projects = v.projects || [];
   if (!Array.isArray(v.memos)) v.memos = [];
   if (!Array.isArray(v.memoCategories)) v.memoCategories = [];
+  // 순서가 없는 구버전 데이터는 기존 배열 순서를 그대로 유지한다.
+  if (v.memos.every(m => Number.isSafeInteger(m.position))) v.memos.sort((a, b) => a.position - b.position);
   for (const m of v.memos) if (m.date === undefined) m.date = key(TODAY());
   const old = v.projects.filter(p => !p.kind);
   if (old.length) {
@@ -987,7 +991,11 @@ function load() {
   try { const raw = localStorage.getItem(STORE); if (raw) { const v = JSON.parse(raw); if (v && Array.isArray(v.items)) return migrate(v); } } catch (e) {}
   return migrate(seed());
 }
-const plannerData = () => ({ items: state.items, projects: state.projects, memos: state.memos, memoCategories: state.memoCategories });
+// 체크 상태와 무관하게 사용자가 정한 순서를 로컬과 계정에 똑같이 기록한다.
+const plannerData = () => ({
+  items: state.items, projects: state.projects, memoCategories: state.memoCategories,
+  memos: state.memos.map((m, position) => ({ ...m, position }))
+});
 // 공용 브라우저에서 계정 투두가 로컬 전용 모드에 노출되지 않도록 구분한다.
 const localData = () => JSON.stringify({ ...plannerData(), memoOwner: cloud.user?.id });
 function save() { try { localStorage.setItem(STORE, localData()); } catch (e) {} queueCloudSave(); }
@@ -2290,19 +2298,32 @@ const CLOUD_URL = 'https://wskgoteitvfcbqbyerhg.supabase.co';
 const CLOUD_KEY = 'sb_publishable_8Ra6385EIPcvsj9jMOebQw_h-XIkD0k'; // 공개(publishable) 키: 웹에 노출돼도 되는 키. 데이터는 RLS로 본인 것만 접근
 const CLOUD_HOST = /(^|\.)github\.io$/.test(location.hostname) || ['localhost', '127.0.0.1'].includes(location.hostname);
 const sb = CLOUD_URL && CLOUD_KEY && CLOUD_HOST && window.supabase ? window.supabase.createClient(CLOUD_URL, CLOUD_KEY) : null;
-const cloud = { user: null, loaded: false, timer: null, last: null, status: '', msg: '', providers: {}, ready: false, mode: 'login' };
+const cloud = { user: null, loaded: false, timer: null, revision: 0, saving: 0, last: null, status: '', msg: '', providers: {}, ready: false, mode: 'login' };
 const isGuest = () => { try { return localStorage.getItem('dooing.guest') === '1'; } catch (e) { return false; } };
 const setGuest = on => { try { on ? localStorage.setItem('dooing.guest', '1') : localStorage.removeItem('dooing.guest'); } catch (e) {} };
 const BACK_TO = () => location.origin + location.pathname; // 해시(#)를 붙이면 Supabase가 붙이는 #access_token과 겹쳐서 로그인이 안 읽힘
 
-function queueCloudSave() { if (!sb || !cloud.user) return; clearTimeout(cloud.timer); cloud.timer = setTimeout(pushCloud, 800); }
+function queueCloudSave() {
+  if (!sb || !cloud.user) return;
+  cloud.revision++;
+  clearTimeout(cloud.timer);
+  cloud.timer = setTimeout(pushCloud, 800);
+}
 async function pushCloud() {
   if (!sb || !cloud.user || !cloud.loaded) return;
   const user = cloud.user.id;
   clearTimeout(cloud.timer);
+  cloud.timer = null;
   const ts = new Date().toISOString();
-  const { error } = await sb.from('user_data').upsert({ user_id: cloud.user.id, data: plannerData(), prefs, updated_at: ts });
+  cloud.saving++;
+  let result;
+  try {
+    result = await sb.from('user_data').upsert({ user_id: user, data: plannerData(), prefs, updated_at: ts });
+  } finally {
+    cloud.saving--;
+  }
   if (cloud.user?.id !== user) return;
+  const { error } = result;
   if (!error) cloud.last = ts;
   else if (!memoPage.hidden) toast('투두를 계정에 저장하지 못했어요. 인터넷 연결을 확인해 주세요.');
   cloud.status = error ? '계정에 저장하지 못했어요. 인터넷 연결을 확인해 주세요.' : '계정에 저장됨';
@@ -2320,9 +2341,11 @@ function clearSamples() {
 }
 async function pullCloud(first) {
   if (!sb || !cloud.user) return;
-  const user = cloud.user.id;
+  // 탭으로 돌아왔을 때 저장 대기 중인 순서와 체크 상태를 이전 응답으로 덮어쓰지 않는다.
+  if (!first && (cloud.timer || cloud.saving)) return;
+  const user = cloud.user.id, revision = cloud.revision;
   const { data: row, error } = await sb.from('user_data').select('data, prefs, updated_at').eq('user_id', user).maybeSingle();
-  if (cloud.user?.id !== user) return;
+  if (cloud.user?.id !== user || (!first && revision !== cloud.revision)) return;
   if (error) {
     cloud.status = '계정 데이터를 불러오지 못했어요. 잠시 후 다시 열어 주세요.';
     renderAccount();
@@ -2338,7 +2361,7 @@ async function pullCloud(first) {
     if (first) { clearSamples(); await pushCloud(); toast('예시 데이터는 지우고, 내 할 일과 일정을 계정에 저장했어요'); }
     return;
   }
-  if (cloud.last && row.updated_at <= cloud.last) return;
+  if (cloud.last && Date.parse(row.updated_at) <= Date.parse(cloud.last)) return;
   if (first) { try { localStorage.setItem(STORE + '.before-login', localData()); } catch (e) {} }
   const v = migrate({ items: [], projects: [], ...(row.data || {}) });
   state.items = v.items; state.projects = v.projects; state.memos = v.memos; state.memoCategories = v.memoCategories;
@@ -2519,6 +2542,7 @@ if (sb) {
     cloud.user = u; cloud.ready = true; syncViewOnly();
     if (!u || u.id !== prev) {
       clearTimeout(cloud.timer);
+      cloud.timer = null;
       cloud.loaded = false; cloud.status = '';
       state.memos = [];
       state.memoCategories = [];
